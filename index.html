@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>POS ปอเปี๊ยะกุ้งมาโยไส้ทะลัก</title>
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root { --primary: #15803d; --primary-light: #22c55e; --bg: #f0fdf4; --card: #ffffff; --text: #14532d; --border: #bbf7d0; }
+    * { box-sizing: border-box; font-family: 'Prompt', sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); }
+    header { background: var(--primary); color: white; padding: 15px 20px; display: flex; justify-content: space-between; align-items: center; }
+    header h1 { margin: 0; font-size: 1.3rem; }
+    .nav-btns button { background: rgba(255,255,255,0.2); border: none; color: white; padding: 8px 16px; border-radius: 20px; font-weight: 600; cursor: pointer; margin-left: 8px; }
+    .nav-btns button.active { background: white; color: var(--primary); }
+    .container { max-width: 900px; margin: 20px auto; padding: 0 15px; }
+    .card { background: var(--card); border: 2px solid var(--border); border-radius: 16px; padding: 20px; margin-bottom: 20px; }
+    h2 { margin-top: 0; color: var(--primary); border-bottom: 2px dashed var(--border); padding-bottom: 10px; }
+    .qty-control { display: flex; align-items: center; gap: 15px; font-size: 1.2rem; font-weight: bold; }
+    .qty-btn { width: 40px; height: 40px; border-radius: 50%; border: none; background: var(--primary-light); color: white; font-size: 1.4rem; cursor: pointer; }
+    .addon-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 10px; margin-top: 10px; }
+    .addon-item { border: 2px solid var(--border); border-radius: 12px; padding: 12px; cursor: pointer; text-align: center; }
+    .addon-item.selected { background: #dcfce7; border-color: var(--primary); font-weight: bold; }
+    input { width: 100%; padding: 12px; border: 2px solid var(--border); border-radius: 10px; font-size: 1rem; margin-top: 5px; margin-bottom: 15px; }
+    .pay-methods { display: flex; gap: 10px; margin-bottom: 15px; }
+    .pay-btn { flex: 1; padding: 14px; border: 2px solid var(--border); border-radius: 12px; background: white; font-size: 1rem; font-weight: 600; cursor: pointer; }
+    .pay-btn.active { background: var(--primary); color: white; border-color: var(--primary); }
+    .btn-submit { width: 100%; padding: 16px; background: var(--primary); color: white; border: none; border-radius: 12px; font-size: 1.2rem; font-weight: bold; cursor: pointer; }
+    .btn-submit:disabled { background: #9ca3af; }
+    #qrBox { display: none; text-align: center; background: #f8fafc; padding: 20px; border-radius: 12px; border: 2px dashed var(--primary); margin-bottom: 15px; }
+    #qrBox img { max-width: 220px; border-radius: 10px; }
+    .summary-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 20px; }
+    .stat-box { background: #dcfce7; padding: 15px; border-radius: 12px; text-align: center; }
+    .stat-box h3 { margin: 0; font-size: 0.9rem; }
+    .stat-box p { margin: 5px 0 0; font-size: 1.4rem; font-weight: bold; color: var(--primary); }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    th, td { border: 1px solid var(--border); padding: 8px; text-align: left; }
+    th { background: #dcfce7; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>🍤 ปอเปี๊ยะกุ้งมาโยไส้ทะลัก</h1>
+  <div class="nav-btns">
+    <button id="tabPos" class="active" onclick="switchTab('pos')">หน้าร้าน POS</button>
+    <button id="tabAdmin" onclick="switchTab('admin')">หลังบ้าน Admin</button>
+  </div>
+</header>
+
+<div class="container">
+  <div id="posView">
+    <div class="card">
+      <h2>1. เลือกเมนูหลัก</h2>
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <div>
+          <strong style="font-size:1.1rem;">ปอเปี๊ยะกุ้งมาโยไส้ทะลัก</strong>
+          <div style="color:#16a34a;">ราคาชิ้นละ <span id="basePriceText">25</span> บาท</div>
+        </div>
+        <div class="qty-control">
+          <button class="qty-btn" onclick="changeQty(-1)">-</button>
+          <span id="qtyDisplay">1</span>
+          <button class="qty-btn" onclick="changeQty(1)">+</button>
+        </div>
+      </div>
+      <h3 style="margin-top:20px; color:var(--primary);">2. เลือก Add-on ดิปเสริม (เลือกได้หลายรส)</h3>
+      <div id="addonList" class="addon-grid">กำลังโหลดรายการดิป...</div>
+    </div>
+
+    <div class="card">
+      <h2>3. สรุปยอด & ชำระเงิน</h2>
+      <div style="font-size:1.4rem; font-weight:bold; margin-bottom:15px; color:var(--primary);">
+        ยอดรวมทั้งหมด: <span id="totalPrice">25</span> บาท
+      </div>
+      <label>เบอร์โทรศัพท์ลูกค้า</label>
+      <input type="tel" id="custPhone" placeholder="เช่น 0812345678">
+      <label>ช่องทางการชำระเงิน</label>
+      <div class="pay-methods">
+        <button class="pay-btn active" id="btnCash" onclick="selectPay('เงินสด')">💵 เงินสด</button>
+        <button class="pay-btn" id="btnTransfer" onclick="selectPay('โอนพร้อมเพย์')">📱 โอนพร้อมเพย์ (QR)</button>
+      </div>
+      <div id="cashBox">
+        <label>รับเงินสดมา (บาท)</label>
+        <input type="number" id="cashReceived" placeholder="กรอกจำนวนเงินที่ลูกค้าจ่าย" oninput="calcChange()">
+        <div style="font-weight:bold; margin-bottom:15px;">เงินทอน: <span id="changeDisplay">0</span> บาท</div>
+      </div>
+      <div id="qrBox">
+        <div style="font-weight:bold; margin-bottom:8px;">สแกน QR พร้อมเพย์ (ยอด <span id="qrAmountText">25</span> บาท)</div>
+        <img id="qrImage" src="" alt="PromptPay QR">
+      </div>
+      <button class="btn-submit" id="submitOrderBtn" onclick="submitOrder()">✅ ยืนยันออเดอร์ & บันทึกลง Sheet</button>
+    </div>
+  </div>
+
+  <div id="adminView" class="hidden">
+    <div class="summary-grid">
+      <div class="stat-box"><h3>รายรับรวม</h3><p id="statIncome">0 ฿</p></div>
+      <div class="stat-box" style="background:#fee2e2;"><h3>รายจ่ายวัตถุดิบ</h3><p id="statExpense" style="color:#dc2626;">0 ฿</p></div>
+      <div class="stat-box"><h3>กำไรสุทธิ</h3><p id="statProfit">0 ฿</p></div>
+    </div>
+    <div class="card">
+      <h2>➕ เพิ่มรสดิป Add-on ใหม่</h2>
+      <input type="text" id="newAddonName" placeholder="ชื่อรสดิป (เช่น ดิปสไปซี่มาโย)">
+      <input type="number" id="newAddonPrice" placeholder="ราคาเพิ่ม (บาท) เช่น 10">
+      <button class="btn-submit" onclick="addNewAddon()">บันทึกดิปเข้าสู่ระบบ</button>
+    </div>
+    <div class="card">
+      <h2>💸 บันทึกรายจ่าย (ค่าวัตถุดิบ / อุปกรณ์)</h2>
+      <input type="text" id="expTitle" placeholder="รายการจ่าย (เช่น กุ้งสด, แผ่นปอเปี๊ยะ)">
+      <input type="number" id="expAmount" placeholder="จำนวนเงิน (บาท)">
+      <button class="btn-submit" style="background:#0f766e;" onclick="addNewExpense()">บันทึกรายจ่าย</button>
+    </div>
+    <div class="card">
+      <h2>📋 ประวัติออเดอร์ล่าสุด</h2>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead><tr><th>บิล</th><th>เวลา</th><th>จำนวน</th><th>Add-on</th><th>ยอดรวม</th><th>จ่าย</th><th>เบอร์โทร</th></tr></thead>
+          <tbody id="orderTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // ▼▼▼ แก้ไขข้อมูล 3 บรรทัดนี้ก่อนเซฟไฟล์นะครับ ▼▼▼
+  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzwvcJZKcJnNELdV3PC4lef_yKib6XEhj8U4JByUUZsRIfKUhIhQV1Y57LDECCOCoxHHQ/exec";
+  const PROMPTPAY_ID = "0803255720"; // ใส่เบอร์พร้อมเพย์ของร้าน
+  const BASE_PRICE = 15;             // ใส่ราคาขายปอเปี๊ยะกุ้งมาโย
+  // ▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲
+
+  let qty = 1, addonsData = [], selectedAddons = [], payMethod = 'เงินสด';
+  document.getElementById('basePriceText').innerText = BASE_PRICE;
+
+  function switchTab(tab) {
+    document.getElementById('posView').classList.toggle('hidden', tab !== 'pos');
+    document.getElementById('adminView').classList.toggle('hidden', tab !== 'admin');
+    document.getElementById('tabPos').classList.toggle('active', tab === 'pos');
+    document.getElementById('tabAdmin').classList.toggle('active', tab === 'admin');
+    loadSheetData();
+  }
+  function changeQty(delta) {
+    if (qty + delta >= 1) { qty += delta; document.getElementById('qtyDisplay').innerText = qty; updateTotal(); }
+  }
+  function toggleAddon(index) {
+    const pos = selectedAddons.indexOf(index);
+    if (pos === -1) selectedAddons.push(index); else selectedAddons.splice(pos, 1);
+    renderAddons(); updateTotal();
+  }
+  function renderAddons() {
+    const container = document.getElementById('addonList');
+    if (addonsData.length === 0) {
+      container.innerHTML = '<div style="grid-column:1/-1; color:#6b7280;">ยังไม่มีรายการดิป (เพิ่มได้ที่หน้าหลังบ้าน Admin)</div>';
+      return;
+    }
+    container.innerHTML = addonsData.map((a, idx) => `
+      <div class="addon-item ${selectedAddons.includes(idx) ? 'selected' : ''}" onclick="toggleAddon(${idx})">
+        <div>${a.name}</div><div style="color:#15803d; font-size:0.9rem;">+${a.price} บาท</div>
+      </div>`).join('');
+  }
+  function getTotal() {
+    return (BASE_PRICE * qty) + selectedAddons.reduce((sum, idx) => sum + addonsData[idx].price, 0);
+  }
+  function updateTotal() {
+    const total = getTotal();
+    document.getElementById('totalPrice').innerText = total;
+    document.getElementById('qrAmountText').innerText = total;
+    document.getElementById('qrImage').src = `https://promptpay.io/${PROMPTPAY_ID}/${total}.png`;
+    calcChange();
+  }
+  function selectPay(method) {
+    payMethod = method;
+    document.getElementById('btnCash').classList.toggle('active', method === 'เงินสด');
+    document.getElementById('btnTransfer').classList.toggle('active', method === 'โอนพร้อมเพย์');
+    document.getElementById('cashBox').style.display = method === 'เงินสด' ? 'block' : 'none';
+    document.getElementById('qrBox').style.display = method === 'โอนพร้อมเพย์' ? 'block' : 'none';
+    updateTotal();
+  }
+  function calcChange() {
+    const change = Number(document.getElementById('cashReceived').value || 0) - getTotal();
+    document.getElementById('changeDisplay').innerText = change >= 0 ? change : 0;
+  }
+  async function loadSheetData() {
+    if (SCRIPT_URL.includes("วางลิงก์")) return;
+    try {
+      const res = await fetch(`${SCRIPT_URL}?action=getData`);
+      const data = await res.json();
+      if (data.status === 'success') {
+        addonsData = data.addons.filter(a => a.name);
+        renderAddons();
+        const totalIncome = data.orders.reduce((s, o) => s + o.total, 0);
+        const totalExpense = data.expenses.reduce((s, e) => s + e.amount, 0);
+        document.getElementById('statIncome').innerText = totalIncome + ' ฿';
+        document.getElementById('statExpense').innerText = totalExpense + ' ฿';
+        document.getElementById('statProfit').innerText = (totalIncome - totalExpense) + ' ฿';
+        document.getElementById('orderTableBody').innerHTML = data.orders.slice().reverse().map(o => `
+          <tr><td>${o.id}</td><td>${o.time}</td><td>${o.qty}</td><td>${o.addon}</td><td>${o.total}฿</td><td>${o.pay}</td><td>${o.phone}</td></tr>`).join('');
+      }
+    } catch (err) { console.error(err); }
+  }
+  async function submitOrder() {
+    const btn = document.getElementById('submitOrderBtn');
+    btn.disabled = true; btn.innerText = 'กำลังบันทึกข้อมูล...';
+    const addonNames = selectedAddons.map(i => `${addonsData[i].name}(+${addonsData[i].price})`).join(', ') || 'ไม่เพิ่มดิป';
+    const payload = { action: 'addOrder', item: 'ปอเปี๊ยะกุ้งมาโยไส้ทะลัก', qty, addon: addonNames, total: getTotal(), payMethod, phone: document.getElementById('custPhone').value || '-' };
+    try {
+      const res = await fetch(SCRIPT_URL, { method: 'POST', body: JSON.stringify(payload) });
+      const result = await res.json();
+      alert(`✅ บันทึกออเดอร์ ${result.billId} ลง Google Sheet เรียบร้อยแล้ว!`);
+      qty = 1; selectedAddons = [];
+      document.getElementById('qtyDisplay').innerText = 1;
+      document.getElementById('custPhone').value = '';
+      document.getElementById('cashReceived').value = '';
+      renderAddons(); updateTotal();
+    } catch (e) { alert('เกิดข้อผิดพลาด กรุณาเช็กการล็อกอินบัญชี Google หรือ Web App URL'); }
+    btn.disabled = false; btn.innerText = '✅ ยืนยันออเดอร์ & บันทึกลง Sheet';
+  }
+  async function addNewAddon() {
+    const name = document.getElementById('newAddonName').value, price = document.getElementById('newAddonPrice').value;
+    if (!name || price === '') return alert('กรุณากรอกชื่อดิปและราคาครับ');
+    await fetch(SCRIPT_URL, { method: 'POST', body: JSON.stringify({ action: 'addAddon', name, price }) });
+    alert('เพิ่มรสดิปสำเร็จ!'); document.getElementById('newAddonName').value = ''; document.getElementById('newAddonPrice').value = ''; loadSheetData();
+  }
+  async function addNewExpense() {
+    const title = document.getElementById('expTitle').value, amount = document.getElementById('expAmount').value;
+    if (!title || !amount) return alert('กรุณากรอกรายการและจำนวนเงินครับ');
+    await fetch(SCRIPT_URL, { method: 'POST', body: JSON.stringify({ action: 'addExpense', title, amount }) });
+    alert('บันทึกรายจ่ายสำเร็จ!'); document.getElementById('expTitle').value = ''; document.getElementById('expAmount').value = ''; loadSheetData();
+  }
+  updateTotal(); loadSheetData();
+</script>
+</body>
+</html>
