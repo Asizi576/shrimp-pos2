@@ -3,19 +3,21 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>ปอเปี๊ยกกุ้งมาโย POS</title>
+  <title>ปอเปี๊ยะกุ้งมาโย POS</title>
   <style>
     :root {
       --bg: #f6f8f6;
       --card: #ffffff;
       --primary: #1b6b3a;
       --primary-dark: #134e2a;
-      --accent: #f59e0b;
+      --accent: #d97706;
       --text: #162219;
       --muted: #64748b;
       --border: #e2e8f0;
       --success-bg: #dcfce7;
       --success-text: #166534;
+      --danger-bg: #fee2e2;
+      --danger-text: #991b1b;
     }
 
     * {
@@ -32,7 +34,7 @@
     }
 
     .app-shell {
-      max-width: 760px;
+      max-width: 820px;
       margin: 0 auto;
       min-height: 100vh;
       display: flex;
@@ -51,6 +53,7 @@
       justify-content: space-between;
       gap: 12px;
       box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+      flex-wrap: wrap;
     }
 
     .brand {
@@ -118,6 +121,7 @@
       border-radius: 22px;
       padding: 20px;
       box-shadow: 0 8px 24px rgba(15, 23, 42, 0.05);
+      margin-bottom: 14px;
     }
 
     .page-title {
@@ -190,7 +194,7 @@
       display: grid;
       grid-template-columns: repeat(4, 1fr);
       gap: 10px;
-      margin-bottom: 18px;
+      margin-bottom: 16px;
     }
 
     .preset-btn {
@@ -207,6 +211,52 @@
       background: var(--primary);
       color: #fff;
       border-color: var(--primary);
+    }
+
+    .promo-box {
+      background: #fffbeb;
+      border: 1.5px solid #fcd34d;
+      border-radius: 16px;
+      padding: 14px 16px;
+      margin-bottom: 16px;
+    }
+
+    .promo-header {
+      font-weight: 800;
+      color: #92400e;
+      margin-bottom: 10px;
+      font-size: 0.98rem;
+    }
+
+    .promo-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 8px;
+    }
+
+    .promo-btn {
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1.5px solid #fbbf24;
+      background: #fff;
+      color: #78350f;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .promo-btn.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    .promo-badge {
+      margin-top: 8px;
+      font-size: 0.9rem;
+      font-weight: 800;
+      color: var(--success-text);
     }
 
     .addon-list {
@@ -281,6 +331,11 @@
       font-size: 0.98rem;
     }
 
+    .discount-line {
+      color: #b45309;
+      font-weight: 700;
+    }
+
     .summary-total {
       display: flex;
       justify-content: space-between;
@@ -339,7 +394,7 @@
       border-radius: 12px;
       border: 1.5px solid var(--border);
       font-size: 1rem;
-      margin-bottom: 16px;
+      margin-bottom: 12px;
     }
 
     .nav-row {
@@ -400,6 +455,43 @@
       text-align: center;
     }
 
+    .finance-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .stat-card {
+      border-radius: 16px;
+      padding: 14px;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+    }
+
+    .stat-label {
+      font-size: 0.85rem;
+      color: var(--muted);
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .stat-value {
+      font-size: 1.35rem;
+      font-weight: 900;
+    }
+
+    .income-val { color: var(--success-text); }
+    .expense-val { color: var(--danger-text); }
+    .profit-val { color: var(--primary-dark); }
+
+    .expense-form {
+      display: grid;
+      grid-template-columns: 2fr 1fr 2fr auto;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
     .hidden {
       display: none !important;
     }
@@ -415,15 +507,21 @@
       border-bottom: 1px solid var(--border);
       text-align: left;
     }
+
+    @media (max-width: 640px) {
+      .finance-grid, .expense-form {
+        grid-template-columns: 1fr;
+      }
+    }
   </style>
 </head>
 <body>
   <div class="app-shell">
     <div class="topbar">
-      <div class="brand">🍤 ปอเปี๊ยกกุ้งมาโย POS</div>
+      <div class="brand">🍤 ปอเปี๊ยะกุ้งมาโย POS</div>
       <div class="top-actions">
         <button class="pill-btn active" id="tabPos" onclick="switchMode('pos')">หน้ารับออเดอร์</button>
-        <button class="pill-btn" id="tabAdmin" onclick="switchMode('admin')">สรุปยอด / ดิป</button>
+        <button class="pill-btn" id="tabAdmin" onclick="switchMode('admin')">รายรับ-รายจ่าย / ออเดอร์</button>
       </div>
     </div>
 
@@ -436,17 +534,20 @@
         <div class="step-item" id="stepInd3">3. โอน / สด</div>
       </div>
 
-      <!-- หน้า 1: เลือกจำนวนชิ้น -->
+      <!-- หน้า 1: เลือกจำนวนชิ้น + โปรโมชั่น -->
       <section class="card" id="page1">
         <h2 class="page-title">1. เลือกจำนวนชิ้น</h2>
-        <p class="page-sub">กดเลือกจำนวนปอเปี๊ยกกุ้งมาโยที่ลูกค้าต้องการ</p>
+        <p class="page-sub">กดเลือกจำนวนปอเปี๊ยะกุ้งมาโยและโปรโมชั่น (ถ้ามี)</p>
 
         <div class="product-box">
           <div>
-            <div class="product-name" id="itemNameText">ปอเปี๊ยกกุ้งมาโย</div>
+            <div class="product-name" id="itemNameText">ปอเปี๊ยะกุ้งมาโย</div>
             <div class="product-price">ชิ้นละ <span id="basePriceText">15</span> บาท</div>
           </div>
-          <div style="font-weight: 800; font-size: 1.15rem;" id="page1Subtotal">15 บ.</div>
+          <div style="text-align: right;">
+            <div style="font-weight: 800; font-size: 1.15rem;" id="page1Subtotal">15 บ.</div>
+            <div style="font-size: 0.82rem; color: #b45309; font-weight: 700;" id="page1PromoHint"></div>
+          </div>
         </div>
 
         <div class="qty-control">
@@ -458,8 +559,24 @@
         <div class="preset-row">
           <button class="preset-btn selected" type="button" data-preset="1" onclick="setPresetQty(1)">1 ชิ้น</button>
           <button class="preset-btn" type="button" data-preset="2" onclick="setPresetQty(2)">2 ชิ้น</button>
-          <button class="preset-btn" type="button" data-preset="3" onclick="setPresetQty(3)">3 ชิ้น</button>
+          <button class="preset-btn" type="button" data-preset="4" onclick="setPresetQty(4)">4 ชิ้น</button>
           <button class="preset-btn" type="button" data-preset="5" onclick="setPresetQty(5)">5 ชิ้น</button>
+        </div>
+
+        <div class="promo-box">
+          <div class="promo-header">🏷️ โปรโมชั่นร้าน (ปรับตัวเลขได้ใน PROMO_CONFIG)</div>
+          <div class="promo-grid">
+            <button class="promo-btn active" id="promoNoneBtn" type="button" onclick="selectPromo('none')">
+              ไม่ใช้โปรฯ<br><span style="font-weight: 500; font-size: 0.82rem;">คิดราคาปกติ</span>
+            </button>
+            <button class="promo-btn" id="promoSet4Btn" type="button" onclick="selectPromo('set4')">
+              เซ็ตคุ้ม 4 ชิ้น 50 บ.<br><span style="font-weight: 500; font-size: 0.82rem;">กดแล้วตั้งให้เป็น 4 ชิ้น</span>
+            </button>
+            <button class="promo-btn" id="promoBulk5Btn" type="button" onclick="selectPromo('bulk5')">
+              ซื้อ 5 ชิ้นขึ้นไป ลด 10 บ.<br><span style="font-weight: 500; font-size: 0.82rem;">ลดอัตโนมัติเมื่อครบ 5 ชิ้น</span>
+            </button>
+          </div>
+          <div class="promo-badge" id="promoStatusText">ไม่ได้ใช้โปรโมชั่น</div>
         </div>
 
         <div class="nav-row">
@@ -482,8 +599,12 @@
 
         <div class="summary-box">
           <div class="summary-line">
-            <span>ค่าปอเปี๊ยก (<span id="p2Qty">1</span> ชิ้น)</span>
+            <span>ค่าปอเปี๊ยะ (<span id="p2Qty">1</span> ชิ้น)</span>
             <span id="p2ItemTotal">15 บ.</span>
+          </div>
+          <div class="summary-line discount-line">
+            <span>ส่วนลดโปรโมชั่น</span>
+            <span id="p2Discount">-0 บ.</span>
           </div>
           <div class="summary-line">
             <span>ค่าดิปเพิ่มเติม</span>
@@ -509,11 +630,15 @@
         <div class="summary-box">
           <div class="summary-line">
             <span>รายการ</span>
-            <strong id="p3OrderSummary">ปอเปี๊ยกกุ้งมาโย x1</strong>
+            <strong id="p3OrderSummary">ปอเปี๊ยะกุ้งมาโย x1</strong>
           </div>
           <div class="summary-line">
             <span>ดิปที่เลือก</span>
             <strong id="p3AddonSummary">ไม่มีดิป</strong>
+          </div>
+          <div class="summary-line discount-line">
+            <span>ส่วนลดโปรโมชั่น (<span id="p3PromoName">-</span>)</span>
+            <strong id="p3Discount">-0 บ.</strong>
           </div>
           <div class="summary-total">
             <span>ยอดที่ต้องชำระ</span>
@@ -547,26 +672,77 @@
       </section>
     </div>
 
-    <!-- โหมดดูสรุปยอด / ดิป -->
-    <div class="card hidden" id="adminMode">
-      <h2 class="page-title">สรุปยอดขายล่าสุด</h2>
-      <p class="page-sub">ดึงข้อมูลจาก Google Sheets (แท็บ Orders)</p>
-      <div style="overflow-x: auto;">
-        <table>
-          <thead>
-            <tr>
-              <th>บิล</th>
-              <th>เวลา</th>
-              <th>จำนวน</th>
-              <th>ดิป</th>
-              <th>ยอดรวม</th>
-              <th>จ่าย</th>
-            </tr>
-          </thead>
-          <tbody id="orderTableBody">
-            <tr><td colspan="6">กำลังโหลดข้อมูล...</td></tr>
-          </tbody>
-        </table>
+    <!-- โหมดแอดมิน: สรุปรายรับ-รายจ่าย + บันทึกรายจ่าย + ออเดอร์ล่าสุด -->
+    <div id="adminMode" class="hidden">
+      <div class="card">
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;">
+          <div>
+            <h2 class="page-title">สรุปรายรับ - รายจ่าย</h2>
+            <p class="page-sub" style="margin-bottom: 12px;">คำนวณจากยอดขายใน Orders และค่าใช้จ่ายใน Expenses</p>
+          </div>
+          <button class="pill-btn" type="button" onclick="loadSheetData()">🔄 รีเฟรชข้อมูล</button>
+        </div>
+
+        <div class="finance-grid">
+          <div class="stat-card">
+            <div class="stat-label">รายรับรวม (ยอดขาย)</div>
+            <div class="stat-value income-val" id="totalIncomeText">0 บ.</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">รายจ่ายรวม</div>
+            <div class="stat-value expense-val" id="totalExpenseText">0 บ.</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">กำไรสุทธิ</div>
+            <div class="stat-value profit-val" id="netProfitText">0 บ.</div>
+          </div>
+        </div>
+
+        <h3 style="margin: 0 0 8px; font-size: 1.05rem;">บันทึกรายจ่ายเพิ่ม</h3>
+        <div class="expense-form">
+          <input class="input-field" style="margin-bottom: 0;" type="text" id="expTitle" placeholder="รายการ เช่น ค่ากุ้ง, ค่าแป้ง, ค่าดิป" />
+          <input class="input-field" style="margin-bottom: 0;" type="number" id="expAmount" placeholder="จำนวนเงิน" />
+          <input class="input-field" style="margin-bottom: 0;" type="text" id="expNote" placeholder="หมายเหตุ (ถ้ามี)" />
+          <button class="pill-btn active" id="addExpBtn" type="button" onclick="addExpenseItem()">+ บันทึก</button>
+        </div>
+
+        <h3 style="margin: 14px 0 8px; font-size: 1.05rem;">รายการรายจ่ายล่าสุด</h3>
+        <div style="overflow-x: auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>วันที่</th>
+                <th>รายการ</th>
+                <th>จำนวนเงิน</th>
+                <th>หมายเหตุ</th>
+              </tr>
+            </thead>
+            <tbody id="expenseTableBody">
+              <tr><td colspan="4">กำลังโหลดข้อมูล...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin: 0 0 8px; font-size: 1.05rem;">ออเดอร์ล่าสุด (15 รายการ)</h3>
+        <div style="overflow-x: auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>บิล</th>
+                <th>เวลา</th>
+                <th>จำนวน</th>
+                <th>ดิป</th>
+                <th>ยอดรวม</th>
+                <th>จ่าย</th>
+              </tr>
+            </thead>
+            <tbody id="orderTableBody">
+              <tr><td colspan="6">กำลังโหลดข้อมูล...</td></tr>
+            </tbody>
+          </table>
+        </div>
       </div>
     </div>
   </div>
@@ -575,14 +751,22 @@
     // ▼▼▼ แก้ไขข้อมูล 3 บรรทัดนี้ก่อนเซฟไฟล์นะครับ ▼▼▼
     const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxFjRrPKP0m0ZOjsjOuB0Jbe8g55F8yESBLV1Lm04xIEEuIzTsK1IIgX3n9UNWPcmba7g/exec";
     const PROMPTPAY_ID = "0803255720"; // ใส่เบอร์พร้อมเพย์ของร้าน
-    const BASE_PRICE = 15;           // ใส่ราคาขายปอเปี๊ยกกุ้งมาโย
+    const BASE_PRICE = 15;           // ใส่ราคาขายปอเปี๊ยะกุ้งมาโย
     // ▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲
 
-    const ITEM_NAME = "ปอเปี๊ยกกุ้งมาโย";
-    let currentPage = 1;
+    // ตั้งค่าโปรโมชั่นร้าน (ปรับตัวเลขได้ตามใจเลยครับ)
+    const PROMO_CONFIG = {
+      set4Qty: 4,
+      set4Price: 50,     // 4 ชิ้น ราคา 50 บาท (ปกติ 60 ลด 10)
+      bulk5MinQty: 5,
+      bulk5Discount: 10  // ซื้อครบ 5 ชิ้นขึ้นไป ลด 10 บาท
+    };
+
+    const ITEM_NAME = "ปอเปี๊ยะกุ้งมาโย";
     let qty = 1;
+    let selectedPromo = "none";
     let addonsData = [];
-    let addonCounts = {}; // { [index]: count }
+    let addonCounts = {};
     let payMethod = "เงินสด";
 
     document.getElementById("basePriceText").innerText = BASE_PRICE;
@@ -605,7 +789,6 @@
     }
 
     function goToPage(pageNum) {
-      currentPage = pageNum;
       document.getElementById("page1").classList.toggle("hidden", pageNum !== 1);
       document.getElementById("page2").classList.toggle("hidden", pageNum !== 2);
       document.getElementById("page3").classList.toggle("hidden", pageNum !== 3);
@@ -621,9 +804,61 @@
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
+    function updatePromoButtonsUI() {
+      document.getElementById("promoNoneBtn").classList.toggle("active", selectedPromo === "none");
+      document.getElementById("promoSet4Btn").classList.toggle("active", selectedPromo === "set4");
+      document.getElementById("promoBulk5Btn").classList.toggle("active", selectedPromo === "bulk5");
+    }
+
+    function selectPromo(promoKey) {
+      selectedPromo = promoKey;
+      if (promoKey === "set4") {
+        qty = PROMO_CONFIG.set4Qty;
+      } else if (promoKey === "bulk5" && qty < PROMO_CONFIG.bulk5MinQty) {
+        qty = PROMO_CONFIG.bulk5MinQty;
+      }
+      updatePromoButtonsUI();
+      updateQtyUI();
+    }
+
+    function getPromoInfo() {
+      const rawItemTotal = qty * BASE_PRICE;
+      let discount = 0;
+      let label = "ไม่มีโปรฯ";
+      let statusMsg = "ไม่ได้ใช้โปรโมชั่น";
+
+      if (selectedPromo === "set4") {
+        const sets = Math.floor(qty / PROMO_CONFIG.set4Qty);
+        const remainder = qty % PROMO_CONFIG.set4Qty;
+        const promoItemTotal = (sets * PROMO_CONFIG.set4Price) + (remainder * BASE_PRICE);
+        discount = Math.max(0, rawItemTotal - promoItemTotal);
+        label = `เซ็ตคุ้ม ${PROMO_CONFIG.set4Qty} ชิ้น ${PROMO_CONFIG.set4Price} บ.`;
+        statusMsg = discount > 0
+          ? `ลด ${discount} บาท (เซ็ตคุ้ม ${sets} ชุด)`
+          : `เลือกครบ ${PROMO_CONFIG.set4Qty} ชิ้นเพื่อรับราคาเซ็ต ${PROMO_CONFIG.set4Price} บ.`;
+      } else if (selectedPromo === "bulk5") {
+        if (qty >= PROMO_CONFIG.bulk5MinQty) {
+          discount = PROMO_CONFIG.bulk5Discount;
+          label = `ซื้อ ${PROMO_CONFIG.bulk5MinQty}+ ชิ้น ลด ${PROMO_CONFIG.bulk5Discount} บ.`;
+          statusMsg = `ลดทันที ${discount} บาท (ครบ ${PROMO_CONFIG.bulk5MinQty} ชิ้นแล้ว)`;
+        } else {
+          label = `โปรครบ ${PROMO_CONFIG.bulk5MinQty} ชิ้น (ยังไม่ครบ)`;
+          statusMsg = `เพิ่มอีก ${PROMO_CONFIG.bulk5MinQty - qty} ชิ้นเพื่อรับส่วนลด ${PROMO_CONFIG.bulk5Discount} บาท`;
+        }
+      }
+
+      return { discount, label, statusMsg, netItemTotal: Math.max(0, rawItemTotal - discount) };
+    }
+
     function updateQtyUI() {
+      const rawItemTotal = qty * BASE_PRICE;
+      const promo = getPromoInfo();
       document.getElementById("qtyDisplay").innerText = qty;
-      document.getElementById("page1Subtotal").innerText = (qty * BASE_PRICE) + " บ.";
+      document.getElementById("page1Subtotal").innerText = promo.netItemTotal + " บ.";
+      document.getElementById("page1PromoHint").innerText =
+        promo.discount > 0 ? `จากปกติ ${rawItemTotal} บ. (ลด ${promo.discount} บ.)` : "";
+      document.getElementById("promoStatusText").innerText = promo.statusMsg;
+
       document.querySelectorAll(".preset-btn").forEach((btn) => {
         btn.classList.toggle("selected", Number(btn.dataset.preset) === qty);
       });
@@ -680,22 +915,27 @@
     }
 
     function getGrandTotal() {
-      return (qty * BASE_PRICE) + getAddonSubtotal();
+      const promo = getPromoInfo();
+      return promo.netItemTotal + getAddonSubtotal();
     }
 
     function refreshSummary() {
       const itemTotal = qty * BASE_PRICE;
+      const promo = getPromoInfo();
       const addonTotal = getAddonSubtotal();
-      const total = itemTotal + addonTotal;
+      const total = getGrandTotal();
       const addonText = getAddonSummaryText();
 
       document.getElementById("p2Qty").innerText = qty;
       document.getElementById("p2ItemTotal").innerText = itemTotal + " บ.";
+      document.getElementById("p2Discount").innerText = `-${promo.discount} บ.`;
       document.getElementById("p2AddonTotal").innerText = addonTotal + " บ.";
       document.getElementById("p2GrandTotal").innerText = total + " บ.";
 
       document.getElementById("p3OrderSummary").innerText = `${ITEM_NAME} x${qty}`;
       document.getElementById("p3AddonSummary").innerText = addonText;
+      document.getElementById("p3PromoName").innerText = promo.label;
+      document.getElementById("p3Discount").innerText = `-${promo.discount} บ.`;
       document.getElementById("p3Total").innerText = total + " บ.";
 
       if (payMethod === "โอนพร้อมเพย์") {
@@ -749,6 +989,33 @@
         .join("");
     }
 
+    function renderFinanceSummary(orders, expenses) {
+      const totalIncome = orders.reduce((acc, o) => acc + Number(o.total || 0), 0);
+      const totalExpense = expenses.reduce((acc, e) => acc + Number(e.amount || 0), 0);
+      const netProfit = totalIncome - totalExpense;
+
+      document.getElementById("totalIncomeText").innerText = totalIncome.toLocaleString() + " บ.";
+      document.getElementById("totalExpenseText").innerText = totalExpense.toLocaleString() + " บ.";
+      document.getElementById("netProfitText").innerText = netProfit.toLocaleString() + " บ.";
+
+      const expBody = document.getElementById("expenseTableBody");
+      const recentExp = expenses.slice().reverse().slice(0, 10);
+      if (!recentExp.length) {
+        expBody.innerHTML = `<tr><td colspan="4">ยังไม่มีรายการรายจ่าย</td></tr>`;
+      } else {
+        expBody.innerHTML = recentExp
+          .map((e) => `
+            <tr>
+              <td>${e.date || "-"}</td>
+              <td>${e.title || "-"}</td>
+              <td>${Number(e.amount || 0).toLocaleString()} บ.</td>
+              <td>${e.note || "-"}</td>
+            </tr>
+          `)
+          .join("");
+      }
+    }
+
     async function loadSheetData() {
       if (!SCRIPT_URL || SCRIPT_URL.includes("วางลิงก์")) return;
       try {
@@ -756,11 +1023,15 @@
         const json = await res.json();
         if (json.status === "success") {
           addonsData = json.addons || [];
+          const allOrders = json.orders || [];
+          const allExpenses = json.expenses || [];
+
           renderAddons();
           refreshSummary();
+          renderFinanceSummary(allOrders, allExpenses);
 
           const tbody = document.getElementById("orderTableBody");
-          const orders = (json.orders || []).slice().reverse().slice(0, 15);
+          const orders = allOrders.slice().reverse().slice(0, 15);
           if (!orders.length) {
             tbody.innerHTML = `<tr><td colspan="6">ยังไม่มีออเดอร์</td></tr>`;
           } else {
@@ -783,11 +1054,55 @@
       }
     }
 
+    async function addExpenseItem() {
+      const titleInput = document.getElementById("expTitle");
+      const amountInput = document.getElementById("expAmount");
+      const noteInput = document.getElementById("expNote");
+      const title = titleInput.value.trim();
+      const amount = Number(amountInput.value);
+      const note = noteInput.value.trim();
+
+      if (!title || !amount || amount <= 0) {
+        alert("กรุณากรอกชื่อรายการและจำนวนเงินให้ถูกต้อง");
+        return;
+      }
+
+      const btn = document.getElementById("addExpBtn");
+      btn.disabled = true;
+      btn.innerText = "กำลังบันทึก...";
+
+      try {
+        await fetch(SCRIPT_URL, {
+          method: "POST",
+          mode: "no-cors",
+          body: JSON.stringify({
+            action: "addExpense",
+            title,
+            amount,
+            note
+          })
+        });
+
+        titleInput.value = "";
+        amountInput.value = "";
+        noteInput.value = "";
+        showToast("✅ บันทึกรายจ่ายแล้ว กำลังอัปเดตยอด...");
+        setTimeout(loadSheetData, 1000);
+      } catch (err) {
+        alert("บันทึกรายจ่ายไม่สำเร็จ กรุณาลองใหม่อีกครั้ง");
+      } finally {
+        btn.disabled = false;
+        btn.innerText = "+ บันทึก";
+      }
+    }
+
     function resetOrderToHome() {
       qty = 1;
+      selectedPromo = "none";
       addonCounts = {};
       payMethod = "เงินสด";
       document.getElementById("customerPhone").value = "";
+      updatePromoButtonsUI();
       selectPayMethod("เงินสด");
       updateQtyUI();
       renderAddons();
@@ -799,11 +1114,17 @@
       btn.disabled = true;
       btn.innerText = "กำลังบันทึก...";
 
+      const promo = getPromoInfo();
+      const addonText = getAddonSummaryText();
+      const addonWithPromo = promo.discount > 0
+        ? `${addonText} [${promo.label} -${promo.discount}บ.]`
+        : addonText;
+
       const payload = {
         action: "addOrder",
         item: ITEM_NAME,
         qty: qty,
-        addon: getAddonSummaryText(),
+        addon: addonWithPromo,
         total: getGrandTotal(),
         payMethod: payMethod,
         phone: document.getElementById("customerPhone").value.trim()
@@ -816,7 +1137,7 @@
           body: JSON.stringify(payload)
         });
 
-        showToast("✅ รับเงินเรียบร้อย! กลับไปหน้าแรกแล้วครับ");
+        showToast("✅ รับเงินเรียบร้อย! กลับไปหน้าแรกแล้ว");
         resetOrderToHome();
       } catch (err) {
         alert("เกิดข้อผิดพลาด กรุณาเช็กการล็อกอินบัญชี Google หรือ Web App URL");
