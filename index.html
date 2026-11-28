@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>ปอเปี๊ยะกุ้งมาโย POS</title>
+  <title>กุ้งอร่อย</title>
   <style>
     :root {
       --bg: #f6f8f6;
@@ -518,10 +518,10 @@
 <body>
   <div class="app-shell">
     <div class="topbar">
-      <div class="brand">🍤 ปอเปี๊ยะกุ้งมาโย POS</div>
+      <div class="brand">🍤 ปอเปี๊ยะกุ้งมาโย</div>
       <div class="top-actions">
         <button class="pill-btn active" id="tabPos" onclick="switchMode('pos')">หน้ารับออเดอร์</button>
-        <button class="pill-btn" id="tabAdmin" onclick="switchMode('admin')">รายรับ-รายจ่าย / ออเดอร์</button>
+        <button class="pill-btn" id="tabAdmin" onclick="switchMode('admin')">หลังบ้าน</button>
       </div>
     </div>
 
@@ -531,7 +531,7 @@
       <div class="stepper">
         <div class="step-item active" id="stepInd1">1. เลือกกี่ชิ้น</div>
         <div class="step-item" id="stepInd2">2. เลือกดิป</div>
-        <div class="step-item" id="stepInd3">3. โอน / สด</div>
+        <div class="step-item" id="stepInd3">3. วิธีการชำระ</div>
       </div>
 
       <!-- หน้า 1: เลือกจำนวนชิ้น + โปรโมชั่น -->
@@ -564,7 +564,7 @@
         </div>
 
         <div class="promo-box">
-          <div class="promo-header">🏷️ โปรโมชั่นร้าน (ปรับตัวเลขได้ใน PROMO_CONFIG)</div>
+          <div class="promo-header">🏷️ โปรโมชั่นร้าน</div>
           <div class="promo-grid">
             <button class="promo-btn active" id="promoNoneBtn" type="button" onclick="selectPromo('none')">
               ไม่ใช้โปรฯ<br><span style="font-weight: 500; font-size: 0.82rem;">คิดราคาปกติ</span>
@@ -1137,7 +1137,7 @@
           body: JSON.stringify(payload)
         });
 
-        showToast("✅ รับเงินเรียบร้อย! กลับไปหน้าแรกแล้วครับ");
+        showToast("✅ รับเงินเรียบร้อย! กลับไปหน้าแรกแล้ว");
         resetOrderToHome();
       } catch (err) {
         alert("เกิดข้อผิดพลาด กรุณาเช็กการล็อกอินบัญชี Google หรือ Web App URL");
