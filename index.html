@@ -749,7 +749,7 @@
 
   <script>
     // ▼▼▼ แก้ไขข้อมูล 3 บรรทัดนี้ก่อนเซฟไฟล์นะครับ ▼▼▼
-    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxFjRrPKP0m0ZOjsjOuB0Jbe8g55F8yESBLV1Lm04xIEEuIzTsK1IIgX3n9UNWPcmba7g/exec";
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwgcqrexQS7ilnrfRmfdEafj7IXetJPTEJdwK9M1YtQWNQ0BYGkZmdm9w3VOdkUGjdl3w/exec";
     const PROMPTPAY_ID = "0803255720"; // ใส่เบอร์พร้อมเพย์ของร้าน
     const BASE_PRICE = 15;           // ใส่ราคาขายปอเปี๊ยะกุ้งมาโย
     // ▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲
@@ -1063,7 +1063,7 @@
       const note = noteInput.value.trim();
 
       if (!title || !amount || amount <= 0) {
-        alert("กรุณากรอกชื่อรายการและจำนวนเงินให้ถูกต้อง");
+        alert("กรุณากรอกชื่อรายการและจำนวนเงินให้ถูกต้องครับ");
         return;
       }
 
@@ -1137,7 +1137,7 @@
           body: JSON.stringify(payload)
         });
 
-        showToast("✅ รับเงินเรียบร้อย! กลับไปหน้าแรกแล้ว");
+        showToast("✅ รับเงินเรียบร้อย! กลับไปหน้าแรกแล้วครับ");
         resetOrderToHome();
       } catch (err) {
         alert("เกิดข้อผิดพลาด กรุณาเช็กการล็อกอินบัญชี Google หรือ Web App URL");
