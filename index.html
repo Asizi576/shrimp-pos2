@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>ปอเปี๊ยะกุ้งมาโย</title>
+  <title>ปอเปี๊ยะกุ้งมาโย POS</title>
   <style>
     :root {
       --bg: #f6f8f6;
@@ -35,7 +35,6 @@
       min-height: 100vh;
     }
 
-    /* แอนิเมชันน่ารักๆ แบบเด้งแป๊บๆ และวงกลมหมุน */
     @keyframes popIn {
       0% {
         opacity: 0;
@@ -573,6 +572,17 @@
       color: var(--danger-text);
     }
 
+    .cash-hint {
+      margin-top: 8px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--danger-text);
+    }
+
+    .cash-hint.ok {
+      color: var(--success-text);
+    }
+
     .qr-box {
       text-align: center;
       border: 2px dashed #94a3b8;
@@ -632,7 +642,7 @@
     }
 
     .btn-primary:disabled {
-      opacity: 0.65;
+      opacity: 0.55;
       cursor: not-allowed;
     }
 
@@ -793,7 +803,7 @@
 <body>
   <div class="app-shell">
     <div class="topbar">
-      <div class="brand">🍤 ปอเปี๊ยะกุ้งมาโย</div>
+      <div class="brand">🍤 ปอเปี๊ยะกุ้งมาโย POS</div>
       <div class="top-actions">
         <button class="pill-btn bounce-click active" id="tabPos" onclick="switchMode('pos')">หน้ารับออเดอร์</button>
         <button class="pill-btn bounce-click" id="tabAdmin" onclick="switchMode('admin')">หลังบ้าน</button>
@@ -814,7 +824,7 @@
       <!-- หน้า 1 -->
       <section class="card page-enter" id="page1">
         <h2 class="page-title">1. เลือกจำนวนชิ้น & โปรโมชั่น</h2>
-        <p class="page-sub">เลือกโปรโมชั่นหรือปรับจำนวนชิ้นปอเปี๊ยะกุ้งมาโยได้เลย</p>
+        <p class="page-sub">เลือกโปรโมชั่นหรือปรับจำนวนชิ้นปอเปี๊ยะกุ้งมาโยได้เลยครับ</p>
 
         <div class="product-box">
           <div>
@@ -867,7 +877,7 @@
       <!-- หน้า 2 -->
       <section class="card page-enter hidden" id="page2">
         <h2 class="page-title">2. เลือกดิป</h2>
-        <p class="page-sub">เลือกดิปได้ตามต้องการ หากเกินโควตาฟรีจะคิดราคาที่เกินมาตามปกติ</p>
+        <p class="page-sub">เลือกดิปได้ตามต้องการ หากเกินโควตาฟรีจะคิดราคาตามแอดออนปกติ</p>
 
         <div class="free-quota-banner hidden" id="freeQuotaBanner"></div>
 
@@ -907,7 +917,7 @@
       <!-- หน้า 3 -->
       <section class="card page-enter hidden" id="page3">
         <h2 class="page-title">3. วิธีการชำระ & ข้อมูลรับของ</h2>
-        <p class="page-sub">เลือกรับหน้าร้านหรือเดลิเวอรี่ (+10 บาท) กรอกข้อมูลลูกค้า และรับเงิน</p>
+        <p class="page-sub">เลือกรับหน้าร้านหรือเดลิเวอรี่ (+10 บาท) กรอกข้อมูลลูกค้า และรับเงินครับ</p>
 
         <div class="summary-box">
           <div class="summary-line">
@@ -978,6 +988,8 @@
             <span>เงินทอน</span>
             <span id="changeAmountText">0 บ.</span>
           </div>
+
+          <div class="cash-hint" id="cashValidationHint">กรุณากดรับเงินสดให้ครบหรือเกินยอดที่ต้องชำระก่อนยืนยันครับ</div>
         </div>
 
         <div class="qr-box hidden" id="qrBox">
@@ -1086,7 +1098,7 @@
   <!-- หน้าต่างยืนยันปิดร้าน & สรุปยอดวันนี้ -->
   <div class="modal-backdrop hidden" id="closeShopModal">
     <div class="modal-card" id="closeConfirmView">
-      <h3 style="margin: 0 0 8px; font-size: 1.25rem;">ยืนยันการปิดร้านวันนี้ใช่ไหมขอรับ?</h3>
+      <h3 style="margin: 0 0 8px; font-size: 1.25rem;">ยืนยันการปิดร้านวันนี้ใช่ไหมครับ?</h3>
       <p style="margin: 0 0 16px; color: var(--muted); line-height: 1.5;">
         เมื่อยืนยัน ระบบจะสรุปรายรับ รายจ่าย และกำไรสุทธิของวันนี้ พร้อมบันทึกลงแท็บ <strong>DailySummary</strong> ในชีตครับ
       </p>
@@ -1130,7 +1142,7 @@
   </div>
 
   <script>
-    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxgnu0ALDP1BwXVZbxRJ1POWgACg7Jd6cxlu_43-QtVu9ThnUM6tGgmAX7TT5e_VCw7tQ/exec";
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbz7DNv9FARTsNga6mv7m-AU4FIzkC1xLip0s5_fSg2Y11vgbJvjPnN10qm9_dy58080MA/exec";
     const PROMPTPAY_ID = "0803255720";
     const BASE_PRICE = 15;
     const DELIVERY_FEE = 10;
@@ -1195,10 +1207,24 @@
       return getTotalSelectedAddons() >= quota;
     }
 
+    function isCashPaymentValid() {
+      if (payMethod !== "เงินสด") return true;
+      return getCashReceived() >= getGrandTotal();
+    }
+
+    function updateSubmitButtonState() {
+      const btn = document.getElementById("submitOrderBtn");
+      if (isSubmittingOrder) {
+        btn.disabled = true;
+        return;
+      }
+      btn.disabled = !isCashPaymentValid();
+    }
+
     function goToPage(pageNum) {
       if (pageNum === 3 && !canProceedFromPage2()) {
         const quota = getFreeAddonQuota();
-        showToast(`⚠️ โปรโมชั่นนี้ฟรีดิป ${quota} รส กรุณาเลือกดิปให้ครบอย่างน้อย ${quota} ก่อน`);
+        showToast(`⚠️ โปรโมชั่นนี้ฟรีดิป ${quota} รส กรุณาเลือกดิปให้ครบอย่างน้อย ${quota} ก่อนครับ`);
         return;
       }
 
@@ -1423,15 +1449,23 @@
 
       const box = document.getElementById("changeDisplay");
       const textEl = document.getElementById("changeAmountText");
+      const hintEl = document.getElementById("cashValidationHint");
       const diff = received - total;
 
       if (diff < 0) {
         box.classList.add("short");
         textEl.innerText = `ขาดอีก ${Math.abs(diff).toLocaleString()} บ.`;
+        hintEl.classList.remove("ok");
+        hintEl.innerText = `⚠️ รับเงินสดมายังไม่ครบ (ขาดอีก ${Math.abs(diff).toLocaleString()} บ.) จึงยังไม่สามารถกดยืนยันได้ครับ`;
       } else {
         box.classList.remove("short");
         textEl.innerText = `${diff.toLocaleString()} บ.`;
+        hintEl.classList.add("ok");
+        hintEl.innerText = diff > 0
+          ? `✅ รับเงินครบแล้ว เงินทอน ${diff.toLocaleString()} บ. กดยืนยันได้เลยครับ`
+          : `✅ รับเงินพอดีเป๊ะ กดยืนยันได้เลยครับ`;
       }
+      updateSubmitButtonState();
     }
 
     function updatePage2QuotaUI() {
@@ -1487,6 +1521,7 @@
         updateCashUI();
       } else {
         updateQrCode(total);
+        updateSubmitButtonState();
       }
     }
 
@@ -1502,6 +1537,7 @@
       } else {
         updateCashUI();
       }
+      updateSubmitButtonState();
     }
 
     function updateQrCode(amount) {
@@ -1546,6 +1582,26 @@
       orderStatusMap[orderId][field] = checked;
     }
 
+    function extractCustomerFromOrder(o) {
+      let custName = String(o.customerName || o.name || "").trim();
+      let custClass = String(o.customerClass || o.classRoom || "").trim();
+      let cleanAddon = String(o.addon || "ไม่มีดิป");
+
+      // รองรับกรณีชื่อและชั้นเรียนถูกต่อท้ายในข้อความ addon เช่น "(เซย์มะ / ชั้น ม.6/1)"
+      const match = cleanAddon.match(/\(([^()/]+?)\s*\/\s*ชั้น\s*([^)]+)\)\s*$/);
+      if (match) {
+        if (!custName || custName === "-") custName = match[1].trim();
+        if (!custClass || custClass === "-") custClass = match[2].trim();
+        cleanAddon = cleanAddon.replace(match[0], "").trim();
+      }
+
+      return {
+        custName: custName || "-",
+        custClass: custClass || "-",
+        cleanAddon: cleanAddon || "ไม่มีดิป"
+      };
+    }
+
     function renderFinanceSummary(orders, expenses) {
       const totalIncome = orders.reduce((acc, o) => acc + Number(o.total || 0), 0);
       const totalExpense = expenses.reduce((acc, e) => acc + Number(e.amount || 0), 0);
@@ -1585,9 +1641,8 @@
         .map((o, i) => {
           const safeId = String(o.id || `row_${i}`);
           const st = orderStatusMap[safeId] || { done: false, delivered: false };
-          const custName = o.customerName || o.name || "-";
-          const custClass = o.customerClass || o.classRoom || "-";
-          const custPhone = o.phone || "-";
+          const { custName, custClass, cleanAddon } = extractCustomerFromOrder(o);
+          const custPhone = String(o.phone || "-").trim() || "-";
 
           return `
             <tr>
@@ -1598,7 +1653,7 @@
               </td>
               <td>
                 <div><strong>${o.qty || 0} ชิ้น</strong> (${o.pay || "-"})</div>
-                <div style="color: var(--muted); font-size: 0.82rem;">${o.addon || "ไม่มีดิป"}</div>
+                <div style="color: var(--muted); font-size: 0.82rem;">${cleanAddon}</div>
               </td>
               <td><strong>${Number(o.total || 0).toLocaleString()} บ.</strong></td>
               <td>
@@ -1723,7 +1778,7 @@
           profit: netProfit
         };
 
-        let sheetMsg = "✅ บันทึกลงแท็บ DailySummary แล้ว";
+        let sheetMsg = "✅ บันทึกลงแท็บ DailySummary แล้วครับ";
         try {
           await fetch(SCRIPT_URL, {
             method: "POST",
@@ -1776,6 +1831,11 @@
         goToPage(2);
         return;
       }
+      if (!isCashPaymentValid()) {
+        const lack = Math.max(0, getGrandTotal() - getCashReceived());
+        showToast(`⚠️ รับเงินสดมาไม่ครบ (ขาดอีก ${lack.toLocaleString()} บ.) ครับ`);
+        return;
+      }
 
       isSubmittingOrder = true;
       const btn = document.getElementById("submitOrderBtn");
@@ -1819,8 +1879,8 @@
         alert("เกิดข้อผิดพลาด กรุณาเช็กการล็อกอินบัญชี Google หรือ Web App URL");
       } finally {
         isSubmittingOrder = false;
-        btn.disabled = false;
         btn.innerHTML = `ยืนยันรับเงิน & บันทึกออเดอร์`;
+        updateSubmitButtonState();
       }
     }
 
