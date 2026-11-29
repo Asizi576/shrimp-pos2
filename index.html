@@ -1142,7 +1142,7 @@
   </div>
 
   <script>
-    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbz7DNv9FARTsNga6mv7m-AU4FIzkC1xLip0s5_fSg2Y11vgbJvjPnN10qm9_dy58080MA/exec";
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycby3S-fiPULDk6OG3s-8rUUKxNLiTG3t5Uce93isgN5Nk_JAqxgAjWw1ELldCC4xlPTMhg/exec";
     const PROMPTPAY_ID = "0803255720";
     const BASE_PRICE = 15;
     const DELIVERY_FEE = 10;
@@ -1254,6 +1254,7 @@
       document.getElementById("promo4for49Btn").classList.toggle("active", selectedPromo === "promo4for49");
     }
 
+    // กดปุ่มเลือกโปรฯ เอง -> ตั้งจำนวนชิ้นตามเซ็ท
     function selectPromo(key) {
       selectedPromo = key;
       const cfg = PROMOS[key];
@@ -1262,6 +1263,18 @@
       }
       updatePromoUI();
       updateQtyUI();
+    }
+
+    // ปรับจำนวนชิ้น -> จับคู่โปรอัตโนมัติตามจำนวนเซ็ท (2 หรือ 4) และกลับเป็นไม่ใช้โปรฯ เมื่อออกนอกเลขเซ็ท
+    function syncPromoWithQty(nextQty) {
+      if (nextQty === 2) {
+        selectedPromo = "promo2for29";
+      } else if (nextQty === 4) {
+        selectedPromo = "promo4for49";
+      } else {
+        selectedPromo = "none";
+      }
+      updatePromoUI();
     }
 
     function getPromoCalculation() {
@@ -1292,24 +1305,13 @@
         };
       }
 
-      if (selectedPromo !== "none") {
-        return {
-          rawItemTotal,
-          netItemTotal: rawItemTotal,
-          discount: 0,
-          freeAddons: 0,
-          label: "ราคาปกติ (จำนวนไม่ตรงเงื่อนไขโปร)",
-          statusText: `จำนวน ${qty} ชิ้น คิดราคาปกติชิ้นละ ${BASE_PRICE} บ. (กดปุ่ม 2 ชิ้น หรือ 4 ชิ้น เพื่อใช้โปรเต็มสิทธิ์)`
-        };
-      }
-
       return {
         rawItemTotal,
         netItemTotal: rawItemTotal,
         discount: 0,
         freeAddons: 0,
         label: "ไม่เอาโปรโมชั่น",
-        statusText: "ไม่ได้ใช้โปรโมชั่น (คิดราคาปกติ)"
+        statusText: "ไม่ได้ใช้โปรโมชั่น (คิดราคาปกติชิ้นละ 15 บ.)"
       };
     }
 
@@ -1336,12 +1338,14 @@
     function changeQty(delta) {
       if (qty + delta >= 1) {
         qty += delta;
+        syncPromoWithQty(qty);
         updateQtyUI();
       }
     }
 
     function setPresetQty(val) {
       qty = val;
+      syncPromoWithQty(qty);
       updateQtyUI();
     }
 
@@ -1587,7 +1591,6 @@
       let custClass = String(o.customerClass || o.classRoom || "").trim();
       let cleanAddon = String(o.addon || "ไม่มีดิป");
 
-      // รองรับกรณีชื่อและชั้นเรียนถูกต่อท้ายในข้อความ addon เช่น "(เซย์มะ / ชั้น ม.6/1)"
       const match = cleanAddon.match(/\(([^()/]+?)\s*\/\s*ชั้น\s*([^)]+)\)\s*$/);
       if (match) {
         if (!custName || custName === "-") custName = match[1].trim();
